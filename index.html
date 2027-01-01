@@ -114,8 +114,8 @@ function draw(){
  document.getElementById("message").textContent=messages[rank];
  const crop=fortuneImages[rank];
  const image=document.getElementById("fortuneImage");
- image.style.backgroundImage=`url("${{fortuneImageData}}")`;
- image.style.backgroundPosition=`${{crop.x*50}}% ${{crop.y*100}}%`;
+ image.style.backgroundImage=`url("${fortuneImageData}")`;
+ image.style.backgroundPosition=`${crop.x*50}% ${crop.y*100}%`;
  const rows=document.getElementById("rows");
  rows.replaceChildren();
  rolls.forEach(x=>{
