@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f9d7e7">
+<title>kiinaみくじ</title>
+<style>
+:root{--pink:#c0447b;--deep:#8e2859;--pale:#fff1f7;--line:#f0c8da}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:#54243b;background:radial-gradient(circle at 15% 10%,#fff 0 3px,transparent 4px),linear-gradient(145deg,#fff8fb,#f9d7e7 55%,#fcecf4);background-size:38px 38px,auto;display:flex;justify-content:center;padding:22px 14px}
+main{width:min(100%,560px)}
+.card{background:#fffdfefa;border:1px solid var(--line);border-radius:25px;padding:22px;box-shadow:0 12px 35px #a84c7420}
+header{text-align:center}
+h1{margin:0;color:var(--deep);font-size:clamp(2rem,8vw,3rem);letter-spacing:.04em}
+.sub{color:#9b5575;margin:8px 0 18px}
+.hero{background:linear-gradient(135deg,#ffe4f0,#fff7fb);border-radius:19px;padding:20px 14px;text-align:center;margin-bottom:18px}
+.motif{font-size:2.4rem;letter-spacing:.25em}
+.hero p{margin:8px 0 0;color:#8c4265;font-weight:600}
+button{width:100%;border:0;border-radius:999px;padding:16px 20px;background:linear-gradient(90deg,#d75c94,#ad3972);color:white;font-size:1.08rem;font-weight:750;cursor:pointer;box-shadow:0 5px 14px #b842762e}
+button:focus-visible{outline:3px solid #54243b;outline-offset:3px}
+button:active{transform:translateY(1px)}
+.result{display:none}
+.rankbox{background:var(--pale);border:1px solid var(--line);border-radius:20px;text-align:center;padding:20px;margin:16px 0}
+.rankbox .lead{font-size:.95rem;color:#9b5575}
+.rank{font-size:2.7rem;font-weight:850;color:#bd3674;margin:4px 0}
+.message{margin:0;color:#8c4265}
+h2{font-size:1.05rem;margin:20px 0 10px;color:var(--deep)}
+.rows{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.item{display:flex;align-items:center;justify-content:space-between;padding:12px 15px}
+.item+.item{border-top:1px solid #f6e2eb}
+.symbol{font-size:1.55rem;font-weight:850;min-width:36px;text-align:center}
+.note{text-align:center;font-size:.78rem;color:#956c80;margin:16px 4px 0}
+.count{text-align:center;font-size:.8rem;color:#956c80;margin:10px 0 0}
+footer{text-align:center;color:#a4778d;font-size:.75rem;margin:15px 0}
+</style>
+</head>
+<body>
+<main class="card">
+<header>
+  <div class="motif">🎀 ✨ 🎀</div>
+  <h1>kiinaみくじ</h1>
+  <p class="sub">今日の運勢を占っちゃおう！</p>
+</header>
+<section class="hero">
+  <div class="motif">🌸 🔮 🌸</div>
+  <p>6つの運勢を占ってみよう！</p>
+</section>
+<section id="start">
+  <button id="draw">✨ おみくじを引く！ ✨</button>
+</section>
+<section class="result" id="result" aria-live="polite">
+  <div class="rankbox">
+    <div class="lead">あなたの運勢は……</div>
+    <div class="rank" id="rank">大吉！</div>
+    <p class="message" id="message"></p>
+  </div>
+  <h2>🔮 おみくじの結果</h2>
+  <div class="rows" id="rows"></div>
+  <button id="again" style="margin-top:18px">🔄 もう一度おみくじを引く！</button>
+  <p class="count" id="count"></p>
+</section>
+<p class="note">※6項目をそれぞれ独立して抽選します。点数は運勢判定にのみ使用し、画面には表示しません。</p>
+<footer>kiinaみくじ</footer>
+</main>
+<script>
+const categories=["配信運","リスナー運","ギフト運","歌運","コメント運","ラッキーアイテム運"];
+const messages={
+ "大吉":"最高の一日になりそう！✨",
+ "吉":"いいことがたくさんありそう！🌸",
+ "中吉":"穏やかで楽しい一日になりそう！",
+ "小吉":"小さな幸せを見つけてみてね！",
+ "末吉":"これから運気が上がるかも！",
+ "凶":"焦らずゆっくり過ごしてね！"
+};
+let drawCount=0;
+function pick(){
+ const r=Math.random()*100;
+ if(r<30)return {s:"◎",score:2};
+ if(r<60)return {s:"〇",score:1};
+ if(r<90)return {s:"△",score:-1};
+ return {s:"✕",score:-2};
+}
+function draw(){
+ const rolls=categories.map(name=>({name,...pick()}));
+ const total=rolls.reduce((sum,x)=>sum+x.score,0);
+ let rank;
+ if(total>=5)rank="大吉";
+ else if(total>=3)rank="吉";
+ else if(total>=1)rank="中吉";
+ else if(total>=-1)rank="小吉";
+ else if(total>=-3)rank="末吉";
+ else rank="凶";
+ drawCount++;
+ document.getElementById("rank").textContent=rank+"！";
+ document.getElementById("message").textContent=messages[rank];
+ const rows=document.getElementById("rows");
+ rows.replaceChildren();
+ rolls.forEach(x=>{
+   const row=document.createElement("div");row.className="item";
+   const name=document.createElement("span");name.textContent=x.name;
+   const symbol=document.createElement("span");symbol.className="symbol";symbol.textContent=x.s;
+   row.append(name,symbol);rows.append(row);
+ });
+ document.getElementById("count").textContent="今回のおみくじ："+drawCount+"回目";
+ document.getElementById("start").style.display="none";
+ document.getElementById("result").style.display="block";
+}
+document.getElementById("draw").addEventListener("click",draw);
+document.getElementById("again").addEventListener("click",draw);
+</script>
+</body>
+</html>
